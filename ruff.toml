@@ -1,0 +1,11 @@
+target-version = "py312"
+
+[lint]
+# Standard rules (E4, E7, E9, F) + docstrings (D) + import sorting (I)
+extend-select = ["D", "I"]
+
+[lint.pydocstyle]
+convention = "google"
+
+[lint.per-file-ignores]
+"tests/**" = ["D"]
