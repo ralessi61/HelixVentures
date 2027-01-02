@@ -1,12 +1,15 @@
 """Models for structured requests and responses in the Helix Ventures due diligence process."""
+
 from typing import Literal
 
 from pydantic import BaseModel, Field, field_validator
 
 SectionName = Literal["market", "tech", "team", "financial"]
 
+
 class DueDiligenceRequest(BaseModel):
     """Structured request for due diligence on a startup."""
+
     startup_name: str
     startup_url: str
     framework: Literal["langgraph", "crewai"] = "langgraph"
@@ -32,6 +35,7 @@ class DueDiligenceRequest(BaseModel):
 
 class ExecutionMetadata(BaseModel):
     """Metadata about the execution of a due diligence request."""
+
     total_tokens: int = Field(ge=0)
     duration_seconds: float = Field(ge=0.0)
     framework: Literal["langgraph", "crewai"] = "langgraph"
@@ -41,6 +45,7 @@ class ExecutionMetadata(BaseModel):
 
 class DueDiligenceResponse(BaseModel):
     """Response from POST."""
+
     completed_sections: list[SectionName] = Field(default_factory=list)
     final_memo: str
     execution_metadata: ExecutionMetadata
@@ -52,16 +57,19 @@ class DueDiligenceResponse(BaseModel):
         cleaned = v.strip()
         if not cleaned:
             raise ValueError("final_memo cannot be empty")
-        return cleaned    
-    
+        return cleaned
 
-class SectionReport(BaseModel): 
+
+class SectionReport(BaseModel):
     """Structured report for a specific section of the due diligence process."""
+
     section: SectionName
     summary: str
     key_findings: list[str] = Field(default_factory=list)
-    confidence: float = Field(default=0.0, ge=0.0, le=1.0) #default 0 for failed sections
-    sources: list[str]= Field(default_factory=list)
+    confidence: float = Field(
+        default=0.0, ge=0.0, le=1.0
+    )  # default 0 for failed sections
+    sources: list[str] = Field(default_factory=list)
     status: Literal["completed", "fallback", "failed"] = "failed"
 
     @field_validator("summary")
@@ -71,11 +79,12 @@ class SectionReport(BaseModel):
         cleaned = v.strip()
         if not cleaned:
             raise ValueError("summary cannot be empty")
-        return cleaned    
+        return cleaned
 
 
-class RiskFlag(BaseModel): 
+class RiskFlag(BaseModel):
     """Structured representation of a risk flag identified during due diligence."""
+
     risk_id: str
     category: SectionName
     severity: Literal["low", "medium", "high"]
@@ -89,8 +98,7 @@ class RiskFlag(BaseModel):
         cleaned = v.strip().lower()
         if not cleaned:
             raise ValueError("risk_id cannot be empty")
-        return cleaned   
-
+        return cleaned
 
     @field_validator("description")
     @classmethod
@@ -99,8 +107,7 @@ class RiskFlag(BaseModel):
         cleaned = v.strip()
         if not cleaned:
             raise ValueError("description cannot be empty")
-        return cleaned   
-
+        return cleaned
 
     @field_validator("reported_by")
     @classmethod
@@ -109,4 +116,4 @@ class RiskFlag(BaseModel):
         cleaned = v.strip()
         if not cleaned:
             raise ValueError("reported_by cannot be empty")
-        return cleaned               
+        return cleaned

@@ -1,4 +1,5 @@
 """Structured JSON logging with trace_id propagation and secret redaction."""
+
 import logging
 import re
 from typing import Any
@@ -13,11 +14,14 @@ _SECRET_PATTERNS = re.compile(
     re.IGNORECASE,
 )
 
+
 def _scrub(value: Any) -> Any:
     """Recursively redact sensitive keys and secret patterns."""
     if isinstance(value, dict):
         return {
-            k: "***REDACTED***" if any(s in str(k).lower() for s in _SENSITIVE_KEYS) else _scrub(v)
+            k: "***REDACTED***"
+            if any(s in str(k).lower() for s in _SENSITIVE_KEYS)
+            else _scrub(v)
             for k, v in value.items()
         }
     if isinstance(value, list):
@@ -26,12 +30,21 @@ def _scrub(value: Any) -> Any:
         return _SECRET_PATTERNS.sub("***REDACTED***", value)
     return value
 
+
 def mask_sensitive_data(_, __, event_dict: dict) -> dict:
     """Structlog processor that redacts credentials and secret tokens."""
     return _scrub(event_dict)
 
+
+_CONFIGURED = False
+
+
 def configure_logging() -> None:
     """Configure structured JSON logging with trace_id and secret masking."""
+    global _CONFIGURED
+    if _CONFIGURED:
+        return
+
     # Prevent HTTP stdlib libraries from printing Authorization headers in DEBUG
     logging.getLogger("httpx").setLevel(logging.WARNING)
     logging.getLogger("httpcore").setLevel(logging.WARNING)
@@ -45,3 +58,10 @@ def configure_logging() -> None:
             structlog.processors.JSONRenderer(),
         ],
     )
+    _CONFIGURED = True
+
+
+def get_logger(name: str) -> Any:
+    """Configure structured logging once and return a named child logger."""
+    configure_logging()
+    return structlog.get_logger().bind(logger=f"helix_ventures.{name}")
