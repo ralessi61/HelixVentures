@@ -49,4 +49,4 @@ def test_real_tavily_falls_back_to_mock_when_api_fails(
 
     assert len(results) == 2
     assert results[0]["title"] == "AegisCloud — team"
-    assert "Tony Stark" in results[0]["content"]
+    assert "Anthony Stark" in results[0]["content"]
