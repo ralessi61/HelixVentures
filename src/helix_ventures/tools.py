@@ -267,7 +267,7 @@ MOCK_STARTUP_KB: dict[str, dict[str, Any]] = {
                     ),
                 },
                 {
-                    "name": "Daniela Foltescu",
+                    "name": "Daniela Foltesu",
                     "role": "CTO & Co-Founder",
                     "background": (
                         "Researcher at Niels Bohr Institutet (Autobidder telemetry "

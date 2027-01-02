@@ -1,7 +1,13 @@
-# Block 1 — Core: Pydantic state, env config, structured JSON logging & tests
+# piCore: Pydantic state, env config, structured JSON logging & tests
 pydantic>=2.10,<3
 python-dotenv>=1.0
 structlog>=24.0
 pytest>=8.0
 pytest-asyncio>=0.24
 ruff>=0.8
+mcp>=1.10,<2
+# LangGraph implementation & MCP adapter
+langgraph>=1.0
+langchain-openai>=1.0
+langchain-mcp-adapters>=0.2
+crewai>=1.0

@@ -2,6 +2,7 @@
 
 import logging
 import re
+import sys
 from typing import Any
 
 import structlog
@@ -57,6 +58,8 @@ def configure_logging() -> None:
             mask_sensitive_data,
             structlog.processors.JSONRenderer(),
         ],
+        logger_factory=structlog.PrintLoggerFactory(file=sys.stderr),
+        # Structlog’s JSON logs goto stderr (the standard for CLIs, Docker, and FastAPI), keeping stdout clear for MCP.
     )
     _CONFIGURED = True
 
